@@ -1,0 +1,27 @@
+version: "3.8"
+
+services:
+  opencode:
+    image: ghcr.io/anomalyco/opencode:latest
+    container_name: opencode
+    restart: unless-stopped
+    ports:
+      - "${OPENCODE_PORT:-4096}:4096"
+    volumes:
+      - opencode_data:/root/.opencode
+      - opencode_projects:/projects
+    environment:
+      - OPENCODE_SERVER_PASSWORD=${SERVER_PASSWORD:-changeme}
+      - OPENCODE_SERVER_USERNAME=${SERVER_USERNAME:-opencode}
+      # LLM Provider keys — configure the ones you use
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      # For local Ollama integration (point to host or Ollama container)
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-}
+    command: web --hostname 0.0.0.0 --port 4096
+    working_dir: /projects
+
+volumes:
+  opencode_data:
+  opencode_projects:
